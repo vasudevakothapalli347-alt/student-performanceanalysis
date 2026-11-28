@@ -1,0 +1,1024 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Performance Analysis</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6fa;
+    color: #222;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 26px;
+}
+
+header p {
+    margin-top: 8px;
+    color: #cbd5e1;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 240px;
+    background: #1e293b;
+    padding: 20px 10px;
+    color: white;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 20px;
+}
+
+.sidebar button {
+    display: block;
+    width: 100%;
+    background: transparent;
+    color: white;
+    border: none;
+    padding: 14px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 15px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+}
+
+.sidebar button:hover,
+.sidebar button.active {
+    background: #2563eb;
+}
+
+.main {
+    flex: 1;
+    padding: 25px;
+    min-width: 0;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+h2 {
+    color: #172554;
+    margin-bottom: 20px;
+}
+
+h3 {
+    margin-bottom: 15px;
+    color: #172554;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+.card h3 {
+    font-size: 15px;
+    color: #64748b;
+}
+
+.card h1 {
+    margin-top: 10px;
+    font-size: 28px;
+}
+
+.blue { color: #2563eb; }
+.green { color: #16a34a; }
+.orange { color: #ea580c; }
+.red { color: #dc2626; }
+
+.panel {
+    background: white;
+    padding: 22px;
+    margin-bottom: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+input, select {
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    margin: 6px;
+    width: 200px;
+}
+
+.btn {
+    padding: 11px 18px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+.btn:hover {
+    background: #1d4ed8;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background: white;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th {
+    background: #172554;
+    color: white;
+}
+
+tr:hover {
+    background: #f1f5f9;
+}
+
+.status {
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.high {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.medium {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.low {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.progress {
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+.progress div {
+    height: 100%;
+    background: #2563eb;
+    border-radius: 10px;
+}
+
+.chart-area {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+canvas {
+    max-width: 100%;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+}
+
+@media(max-width: 900px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .sidebar {
+        width: 190px;
+    }
+}
+
+@media(max-width: 600px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .sidebar button {
+        display: inline-block;
+        width: auto;
+        padding: 10px;
+    }
+
+    .cards, .chart-area {
+        grid-template-columns: 1fr;
+    }
+
+    .main {
+        padding: 15px;
+    }
+
+    input, select {
+        width: 100%;
+        margin: 5px 0;
+    }
+
+    .panel {
+        overflow-x: auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>STUDENT PERFORMANCE ANALYSIS</h1>
+    <p>Smart Education | Data Analysis | Student Progress Monitoring</p>
+</header>
+
+<div class="container">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+    <h2>Student Portal</h2>
+
+    <button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button onclick="showPage('students',this)">Student Details</button>
+    <button onclick="showPage('marks',this)">Marks Analysis</button>
+    <button onclick="showPage('attendance',this)">Attendance</button>
+    <button onclick="showPage('risk',this)">Risk Analysis</button>
+    <button onclick="showPage('teachers',this)">Teacher Dashboard</button>
+    <button onclick="showPage('parents',this)">Parent Dashboard</button>
+    <button onclick="showPage('reports',this)">Reports</button>
+    <button onclick="showPage('about',this)">About Project</button>
+</aside>
+
+<main class="main">
+
+<!-- DASHBOARD -->
+
+<section id="dashboard" class="page active">
+
+<h2>Dashboard Overview</h2>
+
+<div class="cards">
+
+<div class="card">
+<h3>Total Students</h3>
+<h1 class="blue">500</h1>
+</div>
+
+<div class="card">
+<h3>Average Score</h3>
+<h1 class="green">68.4%</h1>
+</div>
+
+<div class="card">
+<h3>Average Attendance</h3>
+<h1 class="orange">82.1%</h1>
+</div>
+
+<div class="card">
+<h3>Model Accuracy</h3>
+<h1 class="blue">89.2%</h1>
+</div>
+
+</div>
+
+<div class="chart-area">
+
+<div class="panel">
+<h3>Student Risk Distribution</h3>
+<canvas id="riskChart" height="230"></canvas>
+</div>
+
+<div class="panel">
+<h3>Performance Overview</h3>
+<canvas id="performanceChart" height="230"></canvas>
+</div>
+
+</div>
+
+<div class="panel">
+<h3>Project Objectives</h3>
+<ul>
+<li>Track student academic performance.</li>
+<li>Identify learning gaps.</li>
+<li>Monitor attendance regularly.</li>
+<li>Predict students who may need academic support.</li>
+<li>Help teachers improve student performance.</li>
+</ul>
+</div>
+
+</section>
+
+<!-- STUDENT DETAILS -->
+
+<section id="students" class="page">
+
+<h2>Student Details</h2>
+
+<div class="panel">
+
+<h3>Add New Student</h3>
+
+<input type="text" id="studentName" placeholder="Student Name">
+<input type="text" id="rollNumber" placeholder="Roll Number">
+<input type="text" id="studentClass" placeholder="Class">
+<input type="number" id="studentMarks" placeholder="Marks (0-100)">
+<input type="number" id="studentAttendance" placeholder="Attendance %">
+
+<button class="btn" onclick="addStudent()">Add Student</button>
+
+</div>
+
+<div class="panel">
+<h3>Student Records</h3>
+
+<input type="text" id="searchStudent"
+placeholder="Search student..."
+onkeyup="searchStudents()">
+
+<table id="studentTable">
+<thead>
+<tr>
+<th>Name</th>
+<th>Roll Number</th>
+<th>Class</th>
+<th>Marks</th>
+<th>Attendance</th>
+<th>Risk</th>
+</tr>
+</thead>
+
+<tbody id="studentList">
+
+<tr>
+<td>Rahul</td>
+<td>101</td>
+<td>CSE</td>
+<td>85</td>
+<td>92%</td>
+<td><span class="status low">Low</span></td>
+</tr>
+
+<tr>
+<td>Priya</td>
+<td>102</td>
+<td>CSE</td>
+<td>55</td>
+<td>65%</td>
+<td><span class="status high">High</span></td>
+</tr>
+
+<tr>
+<td>Kiran</td>
+<td>103</td>
+<td>ECE</td>
+<td>70</td>
+<td>80%</td>
+<td><span class="status medium">Medium</span></td>
+</tr>
+
+</tbody>
+</table>
+</div>
+
+</section>
+
+<!-- MARKS ANALYSIS -->
+
+<section id="marks" class="page">
+
+<h2>Marks Analysis</h2>
+
+<div class="panel">
+
+<h3>Enter Student Marks</h3>
+
+<input type="text" id="marksName" placeholder="Student Name">
+<input type="number" id="mathMarks" placeholder="Mathematics">
+<input type="number" id="scienceMarks" placeholder="Science">
+<input type="number" id="computerMarks" placeholder="Computer">
+
+<button class="btn" onclick="calculateMarks()">Analyze Marks</button>
+
+<div id="marksResult"></div>
+
+</div>
+
+<div class="panel">
+<h3>Performance Levels</h3>
+
+<p>Excellent: 85% - 100%</p>
+<div class="progress"><div style="width:85%"></div></div>
+
+<p>Good: 70% - 84%</p>
+<div class="progress"><div style="width:70%"></div></div>
+
+<p>Average: 50% - 69%</p>
+<div class="progress"><div style="width:50%"></div></div>
+
+<p>Needs Improvement: Below 50%</p>
+<div class="progress"><div style="width:30%"></div></div>
+
+</div>
+
+</section>
+
+<!-- ATTENDANCE -->
+
+<section id="attendance" class="page">
+
+<h2>Attendance Management</h2>
+
+<div class="cards">
+
+<div class="card">
+<h3>Average Attendance</h3>
+<h1 class="green">82.1%</h1>
+</div>
+
+<div class="card">
+<h3>Attendance Target</h3>
+<h1 class="blue">75%</h1>
+</div>
+
+</div>
+
+<div class="panel">
+
+<h3>Check Attendance</h3>
+
+<input type="text" id="attendanceName"
+placeholder="Student Name">
+
+<input type="number" id="attendanceValue"
+placeholder="Attendance Percentage">
+
+<button class="btn" onclick="checkAttendance()">Check Attendance</button>
+
+<div id="attendanceResult"></div>
+
+</div>
+
+</section>
+
+<!-- RISK ANALYSIS -->
+
+<section id="risk" class="page">
+
+<h2>Student Risk Analysis</h2>
+
+<div class="cards">
+
+<div class="card">
+<h3>High Risk Students</h3>
+<h1 class="red">60</h1>
+</div>
+
+<div class="card">
+<h3>Medium Risk Students</h3>
+<h1 class="orange">140</h1>
+</div>
+
+<div class="card">
+<h3>Low Risk Students</h3>
+<h1 class="green">300</h1>
+</div>
+
+</div>
+
+<div class="panel">
+
+<h3>Risk Identification</h3>
+
+<input type="text" id="riskName"
+placeholder="Student Name">
+
+<input type="number" id="riskMarks"
+placeholder="Marks">
+
+<input type="number" id="riskAttendance"
+placeholder="Attendance %">
+
+<button class="btn" onclick="predictRisk()">Predict Risk</button>
+
+<div id="riskResult"></div>
+
+</div>
+
+<div class="panel">
+<h3>Recommended Actions</h3>
+
+<ul>
+<li>High Risk: Personal guidance and remedial classes.</li>
+<li>Medium Risk: Regular monitoring and practice tests.</li>
+<li>Low Risk: Encourage continuous improvement.</li>
+</ul>
+
+</div>
+
+</section>
+
+<!-- TEACHER DASHBOARD -->
+
+<section id="teachers" class="page">
+
+<h2>Teacher Dashboard</h2>
+
+<div class="panel">
+
+<h3>Teacher Activities</h3>
+
+<ul>
+<li>Monitor student marks.</li>
+<li>Track attendance records.</li>
+<li>Identify weak subjects.</li>
+<li>Provide personalized guidance.</li>
+<li>Generate academic reports.</li>
+</ul>
+
+</div>
+
+<div class="panel">
+<h3>Teacher Support System</h3>
+<p>Teachers can use student performance data to identify learning difficulties and provide timely academic support.</p>
+</div>
+
+</section>
+
+<!-- PARENT DASHBOARD -->
+
+<section id="parents" class="page">
+
+<h2>Parent Dashboard</h2>
+
+<div class="panel">
+
+<h3>Student Progress</h3>
+
+<input type="text" id="parentRoll"
+placeholder="Enter Student Roll Number">
+
+<button class="btn" onclick="parentSearch()">View Progress</button>
+
+<div id="parentResult"></div>
+
+</div>
+
+<div class="panel">
+<h3>Parent Responsibilities</h3>
+
+<ul>
+<li>Monitor student academic progress.</li>
+<li>Check attendance regularly.</li>
+<li>Communicate with teachers.</li>
+<li>Encourage better learning habits.</li>
+</ul>
+
+</div>
+
+</section>
+
+<!-- REPORTS -->
+
+<section id="reports" class="page">
+
+<h2>Reports & Notifications</h2>
+
+<div class="panel">
+
+<h3>Academic Performance Report</h3>
+
+<p>Total Student Records: 500</p>
+<p>Average Score: 68.4%</p>
+<p>Average Attendance: 82.1%</p>
+<p>High Risk Students: 60</p>
+<p>Medium Risk Students: 140</p>
+<p>Low Risk Students: 300</p>
+
+<button class="btn" onclick="window.print()">Print Report</button>
+
+</div>
+
+<div class="panel">
+<h3>Important Notifications</h3>
+
+<p>High-risk students should receive additional academic support.</p>
+<p>Teachers should regularly update student records.</p>
+<p>Parents should monitor student attendance and progress.</p>
+
+</div>
+
+</section>
+
+<!-- ABOUT PROJECT -->
+
+<section id="about" class="page">
+
+<h2>About Student Performance Analysis</h2>
+
+<div class="panel">
+
+<h3>Introduction</h3>
+
+<p>
+Student Performance Analysis is a data-driven project
+that evaluates student academic performance using
+marks, attendance, assignments and learning activities.
+</p>
+
+<br>
+
+<h3>Technologies Used</h3>
+
+<ul>
+<li>HTML</li>
+<li>CSS</li>
+<li>JavaScript</li>
+<li>Python</li>
+<li>React / Angular</li>
+<li>Django / Spring Boot</li>
+<li>MySQL / PostgreSQL</li>
+<li>Pandas and NumPy</li>
+<li>Scikit-learn</li>
+<li>Random Forest</li>
+</ul>
+
+<br>
+
+<h3>Project Benefits</h3>
+
+<ul>
+<li>Early identification of learning difficulties.</li>
+<li>Improved teaching decisions.</li>
+<li>Better communication between teachers and parents.</li>
+<li>Continuous performance monitoring.</li>
+<li>Data-driven educational planning.</li>
+</ul>
+
+<br>
+
+<h3>Conclusion</h3>
+
+<p>
+Student Performance Analysis converts academic records
+into useful insights. It helps teachers identify students
+who need support and improve educational outcomes
+through continuous monitoring and predictive analysis.
+</p>
+
+</div>
+
+</section>
+
+<footer>
+Student Performance Analysis | BVC College of Engineering
+</footer>
+
+</main>
+</div>
+
+<script>
+
+// PAGE NAVIGATION
+
+function showPage(pageId, button) {
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.getElementById(pageId).classList.add("active");
+
+    document.querySelectorAll(".sidebar button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+}
+
+
+// STUDENT DETAILS
+
+function addStudent() {
+
+    let name = document.getElementById("studentName").value;
+    let roll = document.getElementById("rollNumber").value;
+    let cls = document.getElementById("studentClass").value;
+    let marks = Number(document.getElementById("studentMarks").value);
+    let attendance = Number(document.getElementById("studentAttendance").value);
+
+    if (!name || !roll || !cls ||
+        !Number.isFinite(marks) || marks < 0 || marks > 100 ||
+        !Number.isFinite(attendance) || attendance < 0 || attendance > 100) {
+        alert("Please enter valid student details.");
+        return;
+    }
+
+    let risk = getRisk(marks, attendance);
+
+    let row = `
+    <tr>
+        <td>${escapeHTML(name)}</td>
+        <td>${escapeHTML(roll)}</td>
+        <td>${escapeHTML(cls)}</td>
+        <td>${marks}</td>
+        <td>${attendance}%</td>
+        <td><span class="status ${risk.toLowerCase()}">${risk}</span></td>
+    </tr>`;
+
+    document.getElementById("studentList")
+        .insertAdjacentHTML("beforeend", row);
+
+    alert("Student added successfully!");
+
+    document.getElementById("studentName").value = "";
+    document.getElementById("rollNumber").value = "";
+    document.getElementById("studentClass").value = "";
+    document.getElementById("studentMarks").value = "";
+    document.getElementById("studentAttendance").value = "";
+}
+
+
+// SAFE TEXT
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+
+// RISK CALCULATION
+
+function getRisk(marks, attendance) {
+
+    if (marks < 50 || attendance < 60) {
+        return "High";
+    }
+
+    if (marks < 70 || attendance < 75) {
+        return "Medium";
+    }
+
+    return "Low";
+}
+
+
+// SEARCH STUDENTS
+
+function searchStudents() {
+
+    let input = document.getElementById("searchStudent")
+        .value.toLowerCase();
+
+    let rows = document.querySelectorAll("#studentList tr");
+
+    rows.forEach(row => {
+
+        let text = row.innerText.toLowerCase();
+
+        row.style.display =
+            text.includes(input) ? "" : "none";
+    });
+}
+
+
+// MARKS ANALYSIS
+
+function calculateMarks() {
+
+    let name = document.getElementById("marksName").value;
+
+    let math = Number(document.getElementById("mathMarks").value);
+    let science = Number(document.getElementById("scienceMarks").value);
+    let computer = Number(document.getElementById("computerMarks").value);
+
+    if (!name ||
+        [math, science, computer].some(v =>
+            !Number.isFinite(v) || v < 0 || v > 100)) {
+        alert("Enter valid marks between 0 and 100.");
+        return;
+    }
+
+    let average = (math + science + computer) / 3;
+
+    let result = "";
+
+    if (average >= 85) {
+        result = "Excellent Performance";
+    } else if (average >= 70) {
+        result = "Good Performance";
+    } else if (average >= 50) {
+        result = "Average Performance";
+    } else {
+        result = "Needs Improvement";
+    }
+
+    document.getElementById("marksResult").innerHTML = `
+        <h3>Analysis Result</h3>
+        <p>Student: ${escapeHTML(name)}</p>
+        <p>Average Marks: ${average.toFixed(2)}%</p>
+        <h3>${result}</h3>
+    `;
+}
+
+
+// ATTENDANCE CHECK
+
+function checkAttendance() {
+
+    let name = document.getElementById("attendanceName").value;
+    let attendance = Number(document.getElementById("attendanceValue").value);
+
+    if (!name || !Number.isFinite(attendance) ||
+        attendance < 0 || attendance > 100) {
+        alert("Enter valid attendance percentage.");
+        return;
+    }
+
+    let message = attendance >= 75
+        ? "Attendance is satisfactory."
+        : "Attendance is below 75%. Improvement required.";
+
+    document.getElementById("attendanceResult").innerHTML = `
+        <h3>${escapeHTML(name)}</h3>
+        <p>Attendance: ${attendance}%</p>
+        <p>${message}</p>
+    `;
+}
+
+
+// PREDICT RISK
+
+function predictRisk() {
+
+    let name = document.getElementById("riskName").value;
+    let marks = Number(document.getElementById("riskMarks").value);
+    let attendance = Number(document.getElementById("riskAttendance").value);
+
+    if (!name ||
+        !Number.isFinite(marks) || marks < 0 || marks > 100 ||
+        !Number.isFinite(attendance) || attendance < 0 || attendance > 100) {
+        alert("Enter valid details.");
+        return;
+    }
+
+    let risk = getRisk(marks, attendance);
+
+    let suggestion = "";
+
+    if (risk === "High") {
+        suggestion = "Provide remedial classes and personal guidance.";
+    } else if (risk === "Medium") {
+        suggestion = "Monitor regularly and provide practice tests.";
+    } else {
+        suggestion = "Continue the current learning activities.";
+    }
+
+    document.getElementById("riskResult").innerHTML = `
+        <h3>Risk Analysis Result</h3>
+        <p>Student: ${escapeHTML(name)}</p>
+        <p>Marks: ${marks}%</p>
+        <p>Attendance: ${attendance}%</p>
+        <p>Risk Level: <b>${risk}</b></p>
+        <p>Suggestion: ${suggestion}</p>
+    `;
+}
+
+
+// PARENT SEARCH
+
+function parentSearch() {
+
+    let roll = document.getElementById("parentRoll").value.trim();
+
+    if (!roll) {
+        alert("Enter student roll number.");
+        return;
+    }
+
+    let rows = document.querySelectorAll("#studentList tr");
+
+    let found = false;
+
+    rows.forEach(row => {
+
+        let cells = row.querySelectorAll("td");
+
+        if (cells.length && cells[1].innerText === roll) {
+
+            found = true;
+
+            document.getElementById("parentResult").innerHTML = `
+                <h3>Student Progress</h3>
+                <p>Name: ${cells[0].innerText}</p>
+                <p>Roll Number: ${cells[1].innerText}</p>
+                <p>Class: ${cells[2].innerText}</p>
+                <p>Marks: ${cells[3].innerText}%</p>
+                <p>Attendance: ${cells[4].innerText}</p>
+                <p>Risk: ${cells[5].innerText}</p>
+            `;
+        }
+    });
+
+    if (!found) {
+        document.getElementById("parentResult").innerHTML =
+            "<p>Student record not found.</p>";
+    }
+}
+
+
+// CHART DRAWING
+
+function drawCharts() {
+
+    let riskCanvas = document.getElementById("riskChart");
+    let ctx = riskCanvas.getContext("2d");
+
+    riskCanvas.width = 350;
+    riskCanvas.height = 230;
+
+    let data = [
+        {label:"High",value:12,color:"#dc2626"},
+        {label:"Medium",value:28,color:"#f59e0b"},
+        {label:"Low",value:60,color:"#16a34a"}
+    ];
+
+    let total = data.reduce((sum,item) => sum + item.value, 0);
+
+    let start = -Math.PI / 2;
+    let centerX = 175;
+    let centerY = 110;
+    let radius = 75;
+
+    data.forEach(item => {
+
+        let angle = (item.value / total) * Math.PI * 2;
+
+        ctx.beginPath();
+        ctx.moveTo(centerX,centerY);
+        ctx.arc(centerX,centerY,radius,start,start+angle);
+        ctx.closePath();
+
+        ctx.fillStyle = item.color;
+        ctx.fill();
+
+        start += angle;
+    });
+
+    let legendY = 205;
+
+    data.forEach(item => {
+        ctx.fillStyle = item.color;
+       
